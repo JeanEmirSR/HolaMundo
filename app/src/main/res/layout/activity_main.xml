@@ -13,60 +13,44 @@
         android:id="@+id/lblTitulo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Operaciones basicas"
+        android:text="Control Bluetooth HC-05"
         android:textSize="24sp"
         android:textStyle="bold"
-        android:layout_marginBottom="25dp" />
+        android:layout_marginBottom="20dp" />
 
-    <!-- Primer numero -->
-    <EditText
-        android:id="@+id/txtNum1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Numero 1"
-        android:inputType="numberDecimal" />
-
-    <!-- Segundo numero -->
-    <EditText
-        android:id="@+id/txtNum2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Numero 2"
-        android:inputType="numberDecimal" />
-
-    <!-- Botones de las cuatro operaciones -->
-    <Button
-        android:id="@+id/btnSumar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Sumar"
-        android:layout_marginTop="20dp" />
-
-    <Button
-        android:id="@+id/btnRestar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Restar" />
-
-    <Button
-        android:id="@+id/btnMultiplicar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Multiplicar" />
-
-    <Button
-        android:id="@+id/btnDividir"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Dividir" />
-
-    <!-- Etiqueta donde se muestra el resultado -->
+    <!-- Estado de la conexion y del LED -->
     <TextView
-        android:id="@+id/lblResultado"
+        android:id="@+id/lblEstado"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Resultado:"
-        android:textSize="20sp"
-        android:layout_marginTop="20dp" />
+        android:text="Desconectado"
+        android:textSize="16sp"
+        android:layout_marginBottom="30dp" />
 
+    <Button
+        android:id="@+id/btnConectar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Conectar HC-05"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnEncender"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Encender LED"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnApagar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Apagar LED"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnDesconectar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Desconectar" />
 </LinearLayout>
