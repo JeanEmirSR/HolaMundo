@@ -49,6 +49,13 @@
         android:layout_marginBottom="12dp" />
 
     <Button
+        android:id="@+id/btnCamara"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ver Camara (K7)"
+        android:layout_marginBottom="12dp" />
+
+    <Button
         android:id="@+id/btnDesconectar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
