@@ -1,56 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="24dp">
+    android:background="#1F4E79">
 
-    <!-- Titulo de la practica -->
     <TextView
-        android:id="@+id/lblTitulo"
+        android:id="@+id/txtTitulo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Control Bluetooth HC-05"
-        android:textSize="24sp"
+        android:text="Termometro Bluetooth"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:layout_marginBottom="20dp" />
+        android:layout_marginBottom="30dp"/>
 
-    <!-- Estado de la conexion y del LED -->
     <TextView
-        android:id="@+id/lblEstado"
+        android:id="@+id/txtTemperatura"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Desconectado"
+        android:text="--.- °C"
+        android:textColor="#FFD966"
+        android:textSize="64sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="30dp"/>
+
+    <TextView
+        android:id="@+id/txtEstado"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Estado: Desconectado"
+        android:textColor="#DDDDDD"
         android:textSize="16sp"
-        android:layout_marginBottom="30dp" />
+        android:layout_marginBottom="40dp"/>
 
     <Button
         android:id="@+id/btnConectar"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Conectar HC-05"
-        android:layout_marginBottom="12dp" />
-
-    <Button
-        android:id="@+id/btnEncender"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Encender LED"
-        android:layout_marginBottom="12dp" />
-
-    <Button
-        android:id="@+id/btnApagar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Apagar LED"
-        android:layout_marginBottom="12dp" />
-
-    <Button
-        android:id="@+id/btnDesconectar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Desconectar" />
+        android:text="Conectar"
+        android:padding="16dp"/>
 </LinearLayout>
