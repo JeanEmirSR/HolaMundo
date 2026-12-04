@@ -1,4 +1,4 @@
-package com.example.arduinoblue;
+package com.example.holamundo;
 
 import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
 import java.io.IOException;
 import java.util.UUID;
 
