@@ -5,150 +5,119 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Button;
-import android.widget.Toast;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.UUID;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+    // UUID estandar del perfil serial SPP (compatible con HC-05)
+    private static final UUID MY_UUID =
+        UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+    // MAC del modulo HC-05
     private static final String DEVICE_ADDRESS = "00:25:10:00:2B:2A";
-    private static final int REQUEST_BLUETOOTH_CONNECT = 101;
 
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothSocket bluetoothSocket;
+    private volatile boolean conectado = false;
+    private TextView txtTemperatura, txtEstado;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        txtTemperatura = findViewById(R.id.txtTemperatura);
+        txtEstado      = findViewById(R.id.txtEstado);
         Button btnConectar = findViewById(R.id.btnConectar);
-        Button btnEncender = findViewById(R.id.btnEncender);
-        Button btnApagar = findViewById(R.id.btnApagar);
 
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-
         btnConectar.setOnClickListener(v -> verificarPermisoYConectar());
-        btnEncender.setOnClickListener(v -> enviarComando("1"));
-        btnApagar.setOnClickListener(v -> enviarComando("0"));
     }
 
     private void verificarPermisoYConectar() {
-        if (bluetoothAdapter == null) {
-            Toast.makeText(this, "Este dispositivo no soporta Bluetooth", Toast.LENGTH_SHORT).show();
+        if (android.os.Build.VERSION.SDK_INT >= 31 &&
+            ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.BLUETOOTH_CONNECT)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1);
             return;
         }
-        if (!bluetoothAdapter.isEnabled()) {
-            Toast.makeText(this, "Activa el Bluetooth del telefono primero", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this,
-                        new String[]{Manifest.permission.BLUETOOTH_CONNECT},
-                        REQUEST_BLUETOOTH_CONNECT);
-                return;
-            }
-        }
-        conectarBluetooth();
+        conectar();
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_BLUETOOTH_CONNECT) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                conectarBluetooth();
-            } else {
-                Toast.makeText(this, "Permiso de Bluetooth denegado", Toast.LENGTH_SHORT).show();
-            }
+    public void onRequestPermissionsResult(int requestCode,
+            String[] permissions, int[] grantResults) {
+        if (requestCode == 1 && grantResults.length > 0 &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            conectar();
         }
     }
 
-    private void conectarBluetooth() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Falta permiso BLUETOOTH_CONNECT", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
+    private void conectar() {
         new Thread(() -> {
-            BluetoothSocket socket = null;
             try {
-                if (bluetoothSocket != null) {
-                    bluetoothSocket.close();
-                    bluetoothSocket = null;
-                }
-
-                BluetoothDevice device = bluetoothAdapter.getRemoteDevice(DEVICE_ADDRESS);
-
-                socket = device.createInsecureRfcommSocketToServiceRecord(MY_UUID);
-                socket.connect();
+                BluetoothDevice dispositivo =
+                    bluetoothAdapter.getRemoteDevice(DEVICE_ADDRESS);
+                BluetoothSocket socket =
+                    dispositivo.createRfcommSocketToServiceRecord(MY_UUID);
+                bluetoothAdapter.cancelDiscovery();
+                socket.connect();          // Bloquea hasta conectar
                 bluetoothSocket = socket;
-
-                runOnUiThread(() -> Toast.makeText(this, "¡Conectado al HC-05!", Toast.LENGTH_SHORT).show());
-            } catch (IOException primaryError) {
-                try {
-                    if (socket != null) socket.close();
-                } catch (IOException ignored) { }
-
-                try {
-                    BluetoothDevice device = bluetoothAdapter.getRemoteDevice(DEVICE_ADDRESS);
-                    java.lang.reflect.Method fallbackMethod = device.getClass()
-                            .getMethod("createInsecureRfcommSocket", int.class);
-                    BluetoothSocket fallbackSocket = (BluetoothSocket) fallbackMethod.invoke(device, 1);
-                    fallbackSocket.connect();
-                    bluetoothSocket = fallbackSocket;
-
-                    runOnUiThread(() -> Toast.makeText(this, "¡Conectado al HC-05!", Toast.LENGTH_SHORT).show());
-                } catch (Exception fallbackError) {
-                    try {
-                        if (socket != null) socket.close();
-                    } catch (IOException ignored) { }
-                    bluetoothSocket = null;
-
-                    String detalle = fallbackError.getLocalizedMessage() != null
-                            ? fallbackError.getLocalizedMessage()
-                            : (primaryError.getLocalizedMessage() != null
-                                    ? primaryError.getLocalizedMessage()
-                                    : "Error desconocido");
-                    String msg = "Error de conexion: " + detalle;
-                    runOnUiThread(() -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
-                }
-            } catch (SecurityException e) {
-                runOnUiThread(() -> Toast.makeText(this, "Error de permisos Bluetooth", Toast.LENGTH_SHORT).show());
+                conectado = true;
+                runOnUiThread(() ->
+                    txtEstado.setText("Estado: Conectado"));
+                leerDatos(socket.getInputStream());
+            } catch (IOException e) {
+                runOnUiThread(() ->
+                    txtEstado.setText("Estado: Error de conexion"));
             }
         }).start();
     }
 
-    private void enviarComando(String comando) {
-        BluetoothSocket socket = bluetoothSocket;
-        if (socket == null || !socket.isConnected()) {
-            Toast.makeText(this, "Primero presiona Conectar", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            socket.getOutputStream().write(comando.getBytes());
-            Toast.makeText(this, "Enviado: " + comando, Toast.LENGTH_SHORT).show();
-        } catch (IOException e) {
-            Toast.makeText(this, "Error al enviar comando. ¿Estás conectado?", Toast.LENGTH_SHORT).show();
+    // Lee lineas ("25.4\n") que llegan del Arduino y las muestra
+    private void leerDatos(InputStream entrada) {
+        byte[] buffer = new byte[64];
+        StringBuilder acumulado = new StringBuilder();
+        while (conectado) {
+            try {
+                int bytes = entrada.read(buffer);
+                if (bytes > 0) {
+                    acumulado.append(new String(buffer, 0, bytes));
+                    int fin;
+                    while ((fin = acumulado.indexOf("\n")) != -1) {
+                        String linea =
+                            acumulado.substring(0, fin).trim();
+                        acumulado.delete(0, fin + 1);
+                        String lectura = linea;
+                        handler.post(() ->
+                            txtTemperatura.setText(lectura + " °C"));
+                    }
+                }
+            } catch (IOException e) {
+                conectado = false;
+                handler.post(() ->
+                    txtEstado.setText("Estado: Desconectado"));
+            }
         }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        conectado = false;
         try {
             if (bluetoothSocket != null) bluetoothSocket.close();
         } catch (IOException ignored) { }
-        bluetoothSocket = null;
     }
 }
