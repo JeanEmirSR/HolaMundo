@@ -4,14 +4,20 @@ import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.UUID;
@@ -23,6 +29,8 @@ public class MainActivity extends AppCompatActivity {
         UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     // MAC del modulo HC-05
     private static final String DEVICE_ADDRESS = "00:25:10:00:2B:2A";
+    private static final int REQ_PERMISO_BT = 1;
+    private static final int REQ_ACTIVAR_BT = 2;
 
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothSocket bluetoothSocket;
@@ -40,16 +48,27 @@ public class MainActivity extends AppCompatActivity {
         Button btnConectar = findViewById(R.id.btnConectar);
 
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-        btnConectar.setOnClickListener(v -> verificarPermisoYConectar());
+        btnConectar.setOnClickListener(v -> iniciarConexion());
     }
 
-    private void verificarPermisoYConectar() {
+    // Flujo corregido: adaptador -> permiso (Android 12+) -> BT encendido -> conectar
+    private void iniciarConexion() {
+        if (bluetoothAdapter == null) {
+            txtEstado.setText("Estado: Bluetooth no disponible");
+            return;
+        }
         if (android.os.Build.VERSION.SDK_INT >= 31 &&
-            ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.BLUETOOTH_CONNECT)
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
                 != PackageManager.PERMISSION_GRANTED) {
+            txtEstado.setText("Estado: Acepta el permiso Bluetooth");
             ActivityCompat.requestPermissions(this,
-                new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1);
+                new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_PERMISO_BT);
+            return;
+        }
+        if (!bluetoothAdapter.isEnabled()) {
+            txtEstado.setText("Estado: Encendiendo Bluetooth...");
+            startActivityForResult(
+                new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), REQ_ACTIVAR_BT);
             return;
         }
         conectar();
@@ -58,13 +77,41 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode,
             String[] permissions, int[] grantResults) {
-        if (requestCode == 1 && grantResults.length > 0 &&
-            grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            conectar();
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PERMISO_BT) {
+            if (grantResults.length > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                iniciarConexion(); // Permiso concedido: reintentar flujo
+            } else {
+                txtEstado.setText("Estado: Permiso Bluetooth denegado");
+                Toast.makeText(this,
+                    "Concede el permiso Bluetooth en Ajustes > Aplicaciones",
+                    Toast.LENGTH_LONG).show();
+                // Si marco "no volver a preguntar", abrir ajustes de la app
+                if (!ActivityCompat.shouldShowRequestPermissionRationale(
+                        this, Manifest.permission.BLUETOOTH_CONNECT)) {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode,
+            @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_ACTIVAR_BT) {
+            if (resultCode == RESULT_OK && bluetoothAdapter.isEnabled()) {
+                conectar();
+            } else {
+                txtEstado.setText("Estado: Bluetooth apagado");
+            }
         }
     }
 
     private void conectar() {
+        txtEstado.setText("Estado: Conectando...");
         new Thread(() -> {
             try {
                 BluetoothDevice dispositivo =
@@ -78,9 +125,16 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() ->
                     txtEstado.setText("Estado: Conectado"));
                 leerDatos(socket.getInputStream());
+            } catch (SecurityException se) {
+                // Permiso revocado o no concedido: NO crashea la app
+                runOnUiThread(() ->
+                    txtEstado.setText("Estado: Permiso Bluetooth denegado"));
             } catch (IOException e) {
                 runOnUiThread(() ->
-                    txtEstado.setText("Estado: Error de conexion"));
+                    txtEstado.setText("Estado: Error de conexion (revisa MAC y HC-05)"));
+            } catch (Exception ex) {
+                runOnUiThread(() ->
+                    txtEstado.setText("Estado: Error inesperado"));
             }
         }).start();
     }
