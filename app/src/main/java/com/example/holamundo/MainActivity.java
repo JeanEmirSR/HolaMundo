@@ -58,11 +58,11 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         if (android.os.Build.VERSION.SDK_INT >= 31 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
-                != PackageManager.PERMISSION_GRANTED) {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
             txtEstado.setText("Estado: Acepta el permiso Bluetooth");
             ActivityCompat.requestPermissions(this,
-                new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_PERMISO_BT);
+                new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, REQ_PERMISO_BT);
             return;
         }
         if (!bluetoothAdapter.isEnabled()) {
@@ -118,7 +118,7 @@ public class MainActivity extends AppCompatActivity {
                     bluetoothAdapter.getRemoteDevice(DEVICE_ADDRESS);
                 BluetoothSocket socket =
                     dispositivo.createRfcommSocketToServiceRecord(MY_UUID);
-                bluetoothAdapter.cancelDiscovery();
+                if (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) bluetoothAdapter.cancelDiscovery();
                 socket.connect();          // Bloquea hasta conectar
                 bluetoothSocket = socket;
                 conectado = true;
