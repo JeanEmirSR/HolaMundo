@@ -130,10 +130,32 @@ public class MainActivity extends AppCompatActivity {
                         txtEstado.setText("Estado: Empareja el HC-05 en Ajustes Bluetooth (PIN 1234 o 0000)"));
                     return;
                 }
-                BluetoothSocket socket =
-                    dispositivo.createRfcommSocketToServiceRecord(MY_UUID);
                 if (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) bluetoothAdapter.cancelDiscovery();
-                socket.connect();          // Bloquea hasta conectar
+                BluetoothSocket socket = null;
+                IOException ultimoError = null;
+                // Fix "read failed ret -1": el HC-05 falla con socket seguro.
+                // Estrategia: insecure SPP -> reflection canal 1 -> 3 reintentos
+                for (int intento = 0; intento < 3 && socket == null; intento++) {
+                    try {
+                        socket = dispositivo.createInsecureRfcommSocketToServiceRecord(MY_UUID);
+                        socket.connect();
+                    } catch (IOException eA) {
+                        ultimoError = eA;
+                        try { socket.close(); } catch (Exception ignored) { }
+                        socket = null;
+                        try {
+                            java.lang.reflect.Method m = dispositivo.getClass()
+                                .getMethod("createRfcommSocket", int.class);
+                            BluetoothSocket s2 = (BluetoothSocket) m.invoke(dispositivo, 1);
+                            s2.connect();
+                            socket = s2;
+                        } catch (Exception eB) {
+                            // Reflection fallo: se conserva el error original
+                        }
+                        if (socket == null) Thread.sleep(600);
+                    }
+                }
+                if (socket == null) throw (ultimoError != null ? ultimoError : new IOException("No se pudo conectar"));
                 bluetoothSocket = socket;
                 conectado = true;
                 runOnUiThread(() ->
