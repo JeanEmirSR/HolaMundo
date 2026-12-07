@@ -114,8 +114,22 @@ public class MainActivity extends AppCompatActivity {
         txtEstado.setText("Estado: Conectando...");
         new Thread(() -> {
             try {
-                BluetoothDevice dispositivo =
-                    bluetoothAdapter.getRemoteDevice(DEVICE_ADDRESS);
+                BluetoothDevice dispositivo = null;
+                if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                    for (BluetoothDevice d : bluetoothAdapter.getBondedDevices()) {
+                        String nom = d.getName() == null ? "" : d.getName().toUpperCase();
+                        if (nom.contains("HC")) { dispositivo = d; break; }
+                    }
+                    if (dispositivo == null) {
+                        java.util.Set<BluetoothDevice> vinc = bluetoothAdapter.getBondedDevices();
+                        if (!vinc.isEmpty()) dispositivo = vinc.iterator().next();
+                    }
+                }
+                if (dispositivo == null) {
+                    runOnUiThread(() ->
+                        txtEstado.setText("Estado: Empareja el HC-05 en Ajustes Bluetooth (PIN 1234 o 0000)"));
+                    return;
+                }
                 BluetoothSocket socket =
                     dispositivo.createRfcommSocketToServiceRecord(MY_UUID);
                 if (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) bluetoothAdapter.cancelDiscovery();
@@ -131,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
                     txtEstado.setText("Estado: Permiso Bluetooth denegado"));
             } catch (IOException e) {
                 runOnUiThread(() ->
-                    txtEstado.setText("Estado: Error de conexion (revisa MAC y HC-05)"));
+                    txtEstado.setText("Estado: Error conexion: " + e.getMessage()));
             } catch (Exception ex) {
                 runOnUiThread(() ->
                     txtEstado.setText("Estado: Error inesperado"));
