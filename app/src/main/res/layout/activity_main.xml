@@ -10,17 +10,17 @@
         android:id="@+id/txtTitulo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Termometro Bluetooth"
+        android:text="Lector de Distancias Bluetooth"
         android:textColor="#FFFFFF"
         android:textSize="26sp"
         android:textStyle="bold"
         android:layout_marginBottom="30dp"/>
 
     <TextView
-        android:id="@+id/txtTemperatura"
+        android:id="@+id/txtDistancia"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="--.- °C"
+        android:text="--.- cm"
         android:textColor="#FFD966"
         android:textSize="64sp"
         android:textStyle="bold"
