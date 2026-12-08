@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#1F4E79">
+
+    <TextView
+        android:id="@+id/txtTitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Control de Carro Bluetooth"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="30dp"/>
+
+    <Button
+        android:id="@+id/btnConectar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Conectar"
+        android:padding="16dp"
+        android:layout_marginBottom="30dp"/>
+
+    <Button
+        android:id="@+id/btnAdelante"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:text="Adelante"
+        android:layout_marginBottom="15dp"/>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnIzquierda"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Izq"/>
+
+        <Button
+            android:id="@+id/btnAlto"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="ALTO"
+            android:backgroundTint="#C00000"
+            android:textColor="#FFFFFF"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"/>
+
+        <Button
+            android:id="@+id/btnDerecha"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:text="Der"/>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnAtras"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:text="Atras"
+        android:layout_marginTop="15dp"/>
+</LinearLayout>
