@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity {
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothSocket bluetoothSocket;
     private volatile boolean conectado = false;
-    private TextView txtTemperatura, txtEstado;
+    private TextView txtDistancia, txtEstado;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
@@ -43,8 +43,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        txtTemperatura = findViewById(R.id.txtTemperatura);
-        txtEstado      = findViewById(R.id.txtEstado);
+        txtDistancia = findViewById(R.id.txtDistancia);
+        txtEstado    = findViewById(R.id.txtEstado);
         Button btnConectar = findViewById(R.id.btnConectar);
 
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
@@ -175,7 +175,7 @@ public class MainActivity extends AppCompatActivity {
         }).start();
     }
 
-    // Lee lineas ("25.4\n") que llegan del Arduino y las muestra
+    // Lee lineas ("42\n") que llegan del Arduino y las muestra en cm
     private void leerDatos(InputStream entrada) {
         byte[] buffer = new byte[64];
         StringBuilder acumulado = new StringBuilder();
@@ -191,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
                         acumulado.delete(0, fin + 1);
                         String lectura = linea;
                         handler.post(() ->
-                            txtTemperatura.setText(lectura + " °C"));
+                            txtDistancia.setText(lectura + " cm"));
                     }
                 }
             } catch (IOException e) {
